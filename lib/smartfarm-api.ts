@@ -1,7 +1,7 @@
 export const ESP32_CONFIG = {
   // IP do ESP32 (mostrado no display LCD após conexão Wi-Fi)
   // Substitua pelo IP real do seu ESP32. Default definido para a SmartFarm do usuário.
-  defaultIP: "http://10.255.82.1",
+  defaultIP: "http://10.91.144.1",
   endpoints: {
     sensors: "/sensors",
     actuator: "/actuator",
