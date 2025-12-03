@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light" style=""><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tutorial: Conector Web Smart Farm - Comunicação com ESP32</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@1/css/pico.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Fira+Code:wght@400;500&amp;display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --primary-color: #2196f3;
+        --success-color: #4caf50;
+        --warning-color: #ff9800;
+        --danger-color: #f44336;
+        --code-bg: #0a0a0a;
+        --code-text: #00ff00;
+      }
+
+      * {
+        -webkit-user-select: none !important;
+        -moz-user-select: none !important;
+        -ms-user-select: none !important;
+        user-select: none !important;
+        -webkit-touch-callout: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      body {
+        font-family: 'Inter', Arial, sans-serif;
+        line-height: 1.6;
+        background: #f8f9fa;
+        margin: 0;
+        padding: 0;
+        position: relative;
+      }
+
+      .container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+
+      .header {
+        background: linear-gradient(135deg, var(--primary-color), #1976d2);
+        color: white;
+        padding: 40px 20px;
+        text-align: center;
+        border-radius: 10px;
+        margin-bottom: 30px;
+        box-shadow: 0 4px 20px rgba(33, 150, 243, 0.3);
+      }
+
+      .header h1 {
+        margin: 0;
+        font-size: 2.5em;
+        font-weight: 700;
+      }
+
+      .header p {
+        margin: 10px 0 0 0;
+        font-size: 1.2em;
+        opacity: 0.9;
+      }
+
+      .nav-index {
+        background: white;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 30px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      }
+
+      .nav-index h3 {
+        margin-top: 0;
+        color: var(--primary-color);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .nav-links {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 10px;
+      }
+
+      .nav-link {
+        padding: 8px 15px;
+        background: #f8f9fa;
+        border-radius: 5px;
+        text-decoration: none;
+        color: #333;
+        font-size: 0.9em;
+        border-left: 3px solid var(--primary-color);
+        transition: all 0.2s;
+      }
+
+      .nav-link:hover {
+        background: var(--primary-color);
+        color: white;
+        transform: translateX(5px);
+      }
+
+      .step {
+        background: white;
+        border-radius: 10px;
+        padding: 30px;
+        margin-bottom: 30px;
+        box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+        border-left: 5px solid var(--primary-color);
+      }
+
+      .step-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 20px;
+      }
+
+      .step-number {
+        background: var(--primary-color);
+        color: white;
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2em;
+        font-weight: 600;
+      }
+
+      .step h2 {
+        margin: 0;
+        color: #333;
+        font-size: 1.8em;
+      }
+
+      .info-box,
+      .warning-box,
+      .tip-box {
+        padding: 20px;
+        border-radius: 8px;
+        margin: 20px 0;
+        border-left: 4px solid;
+      }
+
+      .info-box {
+        background: #e3f2fd;
+        border-left-color: var(--primary-color);
+      }
+
+      .warning-box {
+        background: #fff3e0;
+        border-left-color: var(--warning-color);
+      }
+
+      .tip-box {
+        background: #f1f8e9;
+        border-left-color: var(--success-color);
+      }
+
+      .code-container {
+        background: var(--code-bg);
+        border-radius: 8px;
+        margin: 20px 0;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        position: relative;
+      }
+
+      .code-header {
+        background: #1a1a1a;
+        padding: 10px 20px;
+        color: #ccc;
+        font-size: 0.9em;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .code-content {
+        padding: 25px;
+        overflow-x: hidden;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        font-family: 'Fira Code', Consolas, Monaco, monospace;
+        color: var(--code-text);
+        font-size: 15px;
+        line-height: 1.6;
+        pointer-events: none !important;
+        -webkit-user-select: none !important;
+        -moz-user-select: none !important;
+        -ms-user-select: none !important;
+        user-select: none !important;
+      }
+
+      .keyword {
+        color: #ff79c6;
+        font-weight: 500;
+      }
+      .string {
+        color: #f1fa8c;
+      }
+      .number {
+        color: #bd93f9;
+      }
+      .comment {
+        color: #6272a4;
+        font-style: italic;
+      }
+      .function {
+        color: #50fa7b;
+      }
+      .operator {
+        color: #ff5555;
+      }
+      .tag {
+        color: #ff79c6;
+      }
+      .attribute {
+        color: #50fa7b;
+      }
+      .value {
+        color: #f1fa8c;
+      }
+
+      .diagram {
+        background: white;
+        border: 2px solid #e0e0e0;
+        border-radius: 10px;
+        padding: 30px;
+        margin: 20px 0;
+        text-align: center;
+      }
+
+      .flow-item {
+        display: inline-block;
+        background: var(--primary-color);
+        color: white;
+        padding: 15px 25px;
+        border-radius: 25px;
+        margin: 10px;
+        font-weight: 500;
+      }
+
+      .arrow {
+        font-size: 2em;
+        color: var(--primary-color);
+        margin: 0 10px;
+      }
+
+      .protection-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.9);
+        color: white;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        font-size: 2em;
+        text-align: center;
+      }
+
+      .checklist {
+        list-style: none;
+        padding: 0;
+      }
+
+      .checklist li {
+        padding: 10px 0;
+        border-bottom: 1px solid #eee;
+      }
+
+      .checklist li:before {
+        content: '✅ ';
+        margin-right: 10px;
+      }
+    </style>
+  </head>
+  <body style="">
+    <div class="protection-overlay" id="screenshotOverlay">
+      🚫 CONTEÚDO PROTEGIDO 🚫
+      <div style="font-size: 0.5em; margin-top: 20px">
+        Este material é para aprendizado.
+        Digite o código manualmente para melhor compreensão.
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="header">
+        <h1>🌱 Tutorial: Conector Web Smart Farm</h1>
+        <p>Aprenda a criar comunicação entre navegador e ESP32 passo a passo</p>
+      </div>
+
+      <div class="nav-index">
+        <h3>📚 Índice do Tutorial</h3>
+        <div class="nav-links">
+          <a href="#etapa1" class="nav-link">1️⃣ Introdução ao Projeto</a>
+          <a href="#etapa2" class="nav-link">2️⃣ Estrutura Básica HTML</a>
+          <a href="#etapa3" class="nav-link">3️⃣ Corpo da Página</a>
+          <a href="#etapa4" class="nav-link">4️⃣ Área de Dados</a>
+          <a href="#etapa5" class="nav-link">5️⃣ Controles (Botões)</a>
+          <a href="#etapa6" class="nav-link">6️⃣ Início do JavaScript</a>
+          <a href="#etapa7" class="nav-link">7️⃣ Configuração IP ESP32</a>
+          <a href="#etapa8" class="nav-link">8️⃣ Variável de Controle</a>
+          <a href="#etapa9" class="nav-link">9️⃣ updateSensors - Parte 1</a>
+          <a href="#etapa10" class="nav-link">🔟 updateSensors - Parte 2</a>
+          <a href="#etapa11" class="nav-link">1️⃣1️⃣ updateSensors - Parte 3</a>
+          <a href="#etapa12" class="nav-link">1️⃣2️⃣ updateSensors - Parte 4</a>
+          <a href="#etapa13" class="nav-link">1️⃣3️⃣ updateSensors - Parte 5</a>
+          <a href="#etapa14" class="nav-link">1️⃣4️⃣ updateSensors - Parte 6</a>
+          <a href="#etapa15" class="nav-link">1️⃣5️⃣ updateSensors - Parte 7</a>
+          <a href="#etapa16" class="nav-link">1️⃣6️⃣ Função sendCmd</a>
+          <a href="#etapa17" class="nav-link">1️⃣7️⃣ Atualização Automática</a>
+          <a href="#etapa18" class="nav-link">1️⃣8️⃣ Fechamento</a>
+          <a href="#etapa19" class="nav-link">1️⃣9️⃣ Fluxo de Comunicação</a>
+          <a href="#etapa20" class="nav-link">2️⃣0️⃣ Resumo Final</a>
+        </div>
+      </div>
+
+      <div class="step" id="etapa1">
+        <div class="step-header">
+          <div class="step-number">1</div>
+          <h2>Introdução ao Projeto Smart Farm</h2>
+        </div>
+
+        <div class="info-box">
+          <h4>🎯 O que é o Smart Farm?</h4>
+          <p>
+            O Smart Farm é um sistema de automação agrícola que utiliza sensores para monitorar condições ambientais
+            (temperatura, umidade, luz, solo) e atuadores para controlar equipamentos (LED, ventilador, irrigação,
+            alimentação).
+          </p>
+        </div>
+
+        <h3>🏗️ Arquitetura do Sistema</h3>
+        <div class="diagram">
+          <div class="flow-item">Navegador Web</div>
+          <span class="arrow">↔️</span>
+          <div class="flow-item">HTTP/TCP-IP</div>
+          <span class="arrow">↔️</span>
+          <div class="flow-item">ESP32</div>
+          <br><br>
+          <div style="font-size: 0.9em; color: #666">
+            <strong>Porta:</strong> 80 (HTTP) | <strong>Protocolo:</strong> HTTP sobre TCP/IP
+          </div>
+        </div>
+
+        <div class="tip-box">
+          <h4>💡 Conceitos Fundamentais</h4>
+          <ul>
+            <li><strong>HTTP:</strong> Protocolo de comunicação entre navegador e servidor</li>
+            <li><strong>GET:</strong> Método para solicitar dados do servidor</li>
+            <li><strong>JSON:</strong> Formato de troca de dados estruturados</li>
+            <li><strong>Servidor Web:</strong> ESP32 atua como servidor HTTP</li>
+            <li><strong>DOM:</strong> Representação da página HTML na memória</li>
+          </ul>
+        </div>
+
+        <div class="warning-box">
+          <h4>⚠️ Objetivos de Aprendizagem</h4>
+          <ul>
+            <li>Criar interface web responsiva</li>
+            <li>Implementar comunicação HTTP com ESP32</li>
+            <li>Manipular elementos DOM com JavaScript</li>
+            <li>Tratar erros de rede e timeouts</li>
+            <li>Atualizar dados em tempo real</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="step" id="etapa2">
+        <div class="step-header">
+          <div class="step-number">2</div>
+          <h2>Estrutura Básica HTML</h2>
+        </div>
+
+        <p>Vamos começar criando a estrutura básica do documento HTML. Digite cada linha conforme mostrado:</p>
+
+        <div class="code-container">
+          <div class="code-header">📄 Arquivo: index.html - Estrutura Básica</div>
+          <div class="code-content">
+            <span class="tag">&lt;!DOCTYPE html&gt;</span> <span class="tag">&lt;html</span>
+            <span class="attribute">lang</span>=<span class="value">"pt-BR"</span><span class="tag">&gt;</span>
+            <span class="tag">&lt;head&gt;</span>
+            <span class="tag">&lt;meta</span> <span class="attribute">charset</span>=<span class="value">"UTF-8"</span><span class="tag">&gt;</span> <span class="tag">&lt;title&gt;</span>Smart Farm - Template Base<span class="tag">&lt;/title&gt;</span>
+            <span class="tag">&lt;/head&gt;</span>
+            <span class="tag">&lt;body&gt;</span>
+          </div>
+        </div>
+
+        <div class="info-box">
+          <h4>🔍 Análise Linha por Linha</h4>
+          <ul>
+            <li><strong>&lt;!DOCTYPE html&gt;:</strong> Declara que este é um documento HTML5</li>
+            <li><strong>&lt;html lang="pt-BR"&gt;:</strong> Elemento raiz, define idioma português brasileiro</li>
+            <li><strong>&lt;head&gt;:</strong> Contém metadados (informações sobre o documento)</li>
+            <li><strong>&lt;meta charset="UTF-8"&gt;:</strong> Define codificação UTF-8 (suporta acentos)</li>
+            <li><strong>&lt;title&gt;:</strong> Título exibido na aba do navegador</li>
+            <li><strong>&lt;/head&gt;:</strong> Fecha a seção de metadados</li>
+            <li><strong>&lt;body&gt;:</strong> Início do conteúdo visível da página</li>
+          </ul>
+        </div>
+
+        <div class="tip-box">
+          <h4>💡 Conceitos Importantes</h4>
+          <p>
+            <strong>Tag de Abertura vs Fechamento:</strong> HTML usa tags em pares. <code>&lt;tag&gt;</code> abre e
+            <code>&lt;/tag&gt;</code> fecha. Algumas tags como <code>&lt;meta&gt;</code> são auto-fechantes.
+          </p>
+          <p>
+            <strong>Atributos:</strong> Fornecem informações adicionais às tags. Formato: <code>atributo="valor"</code>
+          </p>
+        </div>
+      </div>
+
+      <div class="step" id="etapa3">
+        <div class="step-header">
+          <div class="step-number">3</div>
+          <h2>Título Principal</h2>
+        </div>
+
+        <p>Agora vamos adicionar o conteúdo visível da página. Digite o título principal:</p>
+
+        <div class="code-container">
+          <div class="code-header">📄 Título Principal da Página</div>
+          <div class="code-content">
+            <span class="comment">&lt;!-- Título principal da página --&gt;</span>
+            <span class="tag">&lt;h2&gt;</span>Smart Farm Dashboard<span class="tag">&lt;/h2&gt;</span>
+          </div>
+        </div>
+
+        <div class="info-box">
+          <h4>🔍 Elementos Semânticos</h4>
+          <ul>
+            <li><strong>&lt;h2&gt;:</strong> Tag de cabeçalho de nível 2 (hierarquia: h1 &gt; h2 &gt; h3...)</li>
+            <li>
+              <strong>Comentário HTML:</strong> <code>&lt;!-- texto --&gt;</code> não aparece na página, apenas no
+              código
+            </li>
+            <li><strong>Semântica:</strong> HTML5 enfatiza o significado dos elementos, não apenas aparência</li>
+          </ul>
+        </div>
+
+        <div class="warning-box">
+          <h4>⚠️ Boas Práticas</h4>
+          <p>Use comentários para explicar seções do código. Isso facilita manutenção e colaboração.</p>
+          <p>Mantenha hierarquia lógica nos cabeçalhos: h1 para título principal, h2 para seções, etc.</p>
+        </div>
+      </div>
+
+      <div class="step" id="etapa4">
+        <div class="step-header">
+          <div class="step-number">4</div>
+          <h2>Área de Dados dos Sensores</h2>
+        </div>
+
+        <p>
+          Agora vamos criar uma área onde os dados dos sensores serão exibidos. Esta div será manipulada pelo
+          JavaScript:
+        </p>
+
+        <div class="code-container">
+          <div class="code-header">📄 Área de Exibição dos Dados</div>
+          <div class="code-content">
+            <span class="comment">&lt;!-- Área onde os dados dos sensores serão exibidos --&gt;</span>
+            <span class="tag">&lt;div</span> <span class="attribute">id</span>=<span class="value">"data"</span><span class="tag">&gt;</span>
+            Carregando dados dos sensores...
+            <span class="tag">&lt;/div&gt;</span>
+          </div>
+        </div>
+
+        <div class="info-box">
+          <h4>🔍 Compreendendo a &lt;div&gt;</h4>
+          <ul>
+            <li><strong>&lt;div&gt;:</strong> Container genérico (bloco) para agrupar conteúdo</li>
+            <li><strong>id="data":</strong> Identificador único para este elemento</li>
+            <li><strong>Conteúdo inicial:</strong> "Carregando..." será substituído pelo JavaScript</li>
+            <li><strong>Propósito:</strong> Local onde aparecerão temperatura, umidade, etc.</li>
+          </ul>
+        </div>
+
+        <div class="tip-box">
+          <h4>💡 Conceito: DOM (Document Object Model)</h4>
+          <p>O DOM é uma representação em árvore da página HTML na memória do navegador. JavaScript pode:</p>
+          <ul>
+            <li>Buscar elementos pelo ID: <code>document.getElementById("data")</code></li>
+            <li>Modificar conteúdo: <code>elemento.innerHTML = "novo conteúdo"</code></li>
+            <li>Alterar estilos: <code>elemento.style.color = "red"</code></li>
+          </ul>
+        </div>
+
+        <div class="warning-box">
+          <h4>⚠️ Importância do ID</h4>
+          <p>
+            O atributo <code>id</code> deve ser único na página. É como um "endereço" que permite ao JavaScript
+            encontrar exatamente este elemento para modificá-lo.
+          </p>
+        </div>
+      </div>
+
+      <div class="step" id="etapa5">
+        <div class="step-header">
+          <div class="step-number">5</div>
+          <h2>Área de Controles (Botões)</h2>
+        </div>
+
+        <p>Agora vamos criar os botões que permitirão controlar os atuadores do ESP32:</p>
+
+        <div class="code-container">
+          <div class="code-header">📄 Botões de Controle</div>
+          <div class="code-content">
+            <span class="comment">&lt;!-- Botões para controlar atuadores --&gt;</span>
+            <span class="tag">&lt;div</span> <span class="attribute">id</span>=<span class="value">"controls"</span><span class="tag">&gt;</span> <span class="tag">&lt;button</span>
+            <span class="attribute">onclick</span>=<span class="value">"sendCmd('LED')"</span><span class="tag">&gt;</span>LED<span class="tag">&lt;/button&gt;</span>
+            <span class="tag">&lt;button</span> <span class="attribute">onclick</span>=<span class="value">"sendCmd('FAN')"</span><span class="tag">&gt;</span>Ventilador<span class="tag">&lt;/button&gt;</span>
+            <span class="tag">&lt;button</span> <span class="attribute">onclick</span>=<span class="value">"sendCmd('FEED')"</span><span class="tag">&gt;</span>Alimentar<span class="tag">&lt;/button&gt;</span>
+            <span class="tag">&lt;button</span> <span class="attribute">onclick</span>=<span class="value">"sendCmd('WATER')"</span><span class="tag">&gt;</span>Regar<span class="tag">&lt;/button&gt;</span>
+            <span class="tag">&lt;/div&gt;</span>
+          </div>
+        </div>
+
+        <div class="info-box">
+          <h4>🔍 Anatomia dos Botões</h4>
+          <ul>
+            <li><strong>&lt;button&gt;:</strong> Elemento clicável para interação</li>
+            <li><strong>onclick:</strong> Atributo que define o que acontece ao clicar</li>
+            <li><strong>sendCmd('LED'):</strong> Chama função JavaScript passando parâmetro 'LED'</li>
+            <li><strong>Cada botão:</strong> Controla um atuador específico do sistema</li>
+          </ul>
+        </div>
+
+        <div class="tip-box">
+          <h4>💡 Conceito: Eventos no Navegador</h4>
+          <p>
+            Eventos são ações que acontecem na página (clique, tecla, carregamento). JavaScript pode "escutar" esses
+            eventos e executar código em resposta.
+          </p>
+          <p>
+            <strong>Event Handlers:</strong> Atributos como <code>onclick</code> definem o que fazer quando o evento
+            ocorre.
+          </p>
+        </div>
+
+        <div class="warning-box">
+          <h4>⚠️ Mapeamento dos Atuadores</h4>
+          <ul>
+            <li><strong>LED:</strong> Liga/desliga LED de iluminação</li>
+            <li><strong>FAN:</strong> Controla ventilador para circulação de ar</li>
+            <li><strong>FEED:</strong> Aciona servo motor do alimentador</li>
+            <li><strong>WATER:</strong> Ativa relé para sistema de irrigação</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="step" id="etapa6">
+        <div class="step-header">
+          <div class="step-number">6</div>
+          <h2>Início do JavaScript</h2>
+        </div>
+
+        <p>
+          Agora começamos a parte do JavaScript, que dará "vida" à nossa página. Digite a tag de abertura do script:
+        </p>
+
+        <div class="code-container">
+          <div class="code-header">📄 Início da Seção JavaScript</div>
+          <div class="code-content">
+            <span class="comment">&lt;!-- Início do código JavaScript --&gt;</span>
+            <span class="tag">&lt;script&gt;</span>
+            <span class="comment">// ===============================</span>
+            <span class="comment">// CONFIGURAÇÕES BÁSICAS</span>
+            <span class="comment">// ===============================</span>
+          </div>
+        </div>
+
+        <div class="info-box">
+          <h4>🔍 JavaScript Incorporado</h4>
+          <ul>
+            <li><strong>&lt;script&gt;:</strong> Tag que contém código JavaScript</li>
+            <li>
+              <strong>Comentários JS:</strong> <code>// texto</code> (linha única) ou
+              <code>/* texto */</code> (múltiplas linhas)
+            </li>
+            <li><strong>Localização:</strong> Pode estar no &lt;head&gt; ou antes do &lt;/body&gt;</li>
+          </ul>
+        </div>
+
+        <div class="tip-box">
+          <h4>💡 HTML vs JavaScript</h4>
+          <p><strong>HTML:</strong> Define a estrutura e conteúdo estático da página</p>
+          <p><strong>JavaScript:</strong> Adiciona comportamento dinâmico e interatividade</p>
+          <p><strong>Juntos:</strong> HTML é o "esqueleto", JavaScript é o "cérebro"</p>
+        </div>
+      </div>
+
+      <div class="step" id="etapa7">
+        <div class="step-header">
+          <div class="step-number">7</div>
+          <h2>Configuração do IP do ESP32</h2>
+        </div>
+
+        <p>Vamos definir a primeira variável JavaScript - o endereço IP do nosso ESP32:</p>
+
+        <div class="code-container">
+          <div class="code-header">📄 Definindo IP do ESP32</div>
+          <div class="code-content">
+            <span class="comment">// IP do ESP32 (mostrado no display LCD após conexão Wi-Fi)</span>
+            <span class="keyword">const</span> <span class="function">ESP32_IP</span> <span class="operator">=</span>
+            <span class="string">"http://10.106.33.1"</span>;
+          </div>
+        </div>
+
+        <div class="info-box">
+          <h4>🔍 Dissecando a Variável</h4>
+          <ul>
+            <li><strong>const:</strong> Palavra-chave que declara uma constante (valor não muda)</li>
+            <li><strong>ESP32_IP:</strong> Nome da variável (convenção: MAIÚSCULA para constantes)</li>
+            <li><strong>=:</strong> Operador de atribuição</li>
+            <li><strong>"http://...":</strong> String (texto) com URL completa</li>
+            <li><strong>;</strong> Ponto e vírgula finaliza a instrução</li>
+          </ul>
+        </div>
+
+        <div class="warning-box">
+          <h4>⚠️ Configuração Importante</h4>
+          <p>
+            <strong>Como obter o IP:</strong> Após conectar o ESP32 ao Wi-Fi, o IP será exibido no display LCD do
+            dispositivo.
+          </p>
+          <p><strong>Formato obrigatório:</strong> Deve começar com "http://" porque faremos requisições HTTP.</p>
+          <p><strong>Substitua:</strong> "10.106.33.1" pelo IP real mostrado no seu ESP32.</p>
+        </div>
+
+        <div class="tip-box">
+          <h4>💡 Por que URL Completa?</h4>
+          <p>
+            O navegador precisa saber o protocolo (HTTP), o endereço (IP) e a porta (80, padrão HTTP) para estabelecer
+            comunicação com o ESP32.
+          </p>
+        </div>
+      </div>
+
+      <div class="step" id="etapa8">
+        <div class="step-header">
+          <div class="step-number">8</div>
+          <h2>Variável de Controle</h2>
+        </div>
+
+        <p>Agora vamos criar uma variável para controlar quando estamos fazendo requisições, evitando sobrecarga:</p>
+
+        <div class="code-container">
+          <div class="code-header">📄 Variável de Controle de Estado</div>
+          <div class="code-content">
+            <span class="comment">// Previne múltiplas requisições simultâneas</span> <span class="keyword">let</span>
+            <span class="function">isUpdating</span> <span class="operator">=</span> <span class="keyword">false</span>;
+          </div>
+        </div>
+
+        <div class="info-box">
+          <h4>🔍 Compreendendo a Variável</h4>
+          <ul>
+            <li><strong>let:</strong> Declara variável mutável (pode mudar de valor)</li>
+            <li><strong>isUpdating:</strong> Nome descritivo (camelCase: primeira minúscula, demais Maiúsculas)</li>
+            <li><strong>false:</strong> Valor booleano (verdadeiro/falso) inicial</li>
+            <li><strong>Propósito:</strong> Flag (bandeira) que indica se estamos fazendo uma requisição</li>
+          </ul>
+        </div>
+
+        <div class="tip-box">
+          <h4>💡 const vs let</h4>
+          <p><strong>const:</strong> Valor nunca muda (IP do ESP32)</p>
+          <p><strong>let:</strong> Valor pode mudar (status de atualização)</p>
+          <p><strong>var:</strong> Forma antiga, evite usar (problemas de escopo)</p>
+        </div>
+
+        <div class="warning-box">
+          <h4>⚠️ Por que Controlar Requisições?</h4>
+          <p>Sem controle, poderíamos fazer várias requisições simultâneas ao ESP32, causando:</p>
+          <ul>
+            <li>Sobrecarga no microcontrolador</li>
+            <li>Respostas fora de ordem</li>
+            <li>Travamentos na interface</li>
+            <li>Consumo desnecessário de recursos</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="step" id="etapa9">
+        <div class="step-header">
+          <div class="step-number">9</div>
+          <h2>updateSensors - Parte 1</h2>
+        </div>
+
+        <p>
+          Agora vamos começar a criar a função mais importante: aquela que busca dados dos sensores. Começamos com a
+          declaração e proteção:
+        </p>
+
+        <div class="code-container">
+          <div class="code-header">📄 Declaração da Função e Proteção Inicial</div>
+          <div class="code-content">
+            <span class="comment">// ===============================</span>
+            <span class="comment">// LEITURA DOS SENSORES</span>
+            <span class="comment">// ===============================</span>
+            <span class="keyword">async</span> <span class="keyword">function</span>
+            <span class="function">updateSensors</span>() {
+            <span class="comment">// Se já está atualizando, sai da função</span>
+            <span class="keyword">if</span> (isUpdating) <span class="keyword">return</span>; isUpdating
+            <span class="operator">=</span> <span class="keyword">true</span>;
+            <span class="comment">// marca como "atualizando"</span>
+          </div>
+        </div>
+
+        <div class="info-box">
+          <h4>🔍 Anatomia da Função</h4>
+          <ul>
+            <li><strong>async:</strong> Palavra-chave que permite usar "await" dentro da função</li>
+            <li><strong>function:</strong> Declara uma função (bloco de código reutilizável)</li>
+            <li><strong>updateSensors:</strong> Nome da função (o que ela faz)</li>
+            <li><strong>():</strong> Parênteses para parâmetros (vazio = sem parâmetros)</li>
+            <li><strong>{}:</strong> Chaves delimitam o corpo da função</li>
+          </ul>
+        </div>
+
+        <div class="tip-box">
+          <h4>💡 Conceito: Funções Assíncronas</h4>
+          <p><strong>Síncrono:</strong> Código executa linha por linha, travando até terminar</p>
+          <p><strong>Assíncrono:</strong> Código pode "esperar" operações lentas (rede) sem travar a página</p>
+          <p><strong>async/await:</strong> Sintaxe moderna para trabalhar com operações assíncronas</p>
+        </div>
+
+        <div class="warning-box">
+          <h4>⚠️ Lógica de Proteção</h4>
+          <p><strong>if (isUpdating) return:</strong> Se já estamos atualizando, sai da função imediatamente</p>
+          <p><strong>isUpdating = true:</strong> Marca que começamos uma atualização</p>
+          <p>Esta proteção evita que múltiplas chamadas da função executem simultaneamente.</p>
+        </div>
+      </div>
+
+      <div class="step" id="etapa10">
+        <div class="step-header">
+          <div class="step-number">10</div>
+          <h2>updateSensors - Parte 2</h2>
+        </div>
+
+        <p>Agora vamos adicionar o tratamento de erros e controle de timeout:</p>
+
+        <div class="code-container">
+          <div class="code-header">📄 Estrutura de Tratamento de Erros e Timeout</div>
+          <div class="code-content">
+            <span class="keyword">try</span> {
+            <span class="comment">// Controle de tempo limite para requisição</span>
+            <span class="keyword">const</span> <span class="function">controller</span> <span class="operator">=</span>
+            <span class="keyword">new</span> <span class="function">AbortController</span>();
+
+            <span class="comment">// Timeout de 1,5 segundos</span>
+            <span class="keyword">const</span> <span class="function">timeout</span> <span class="operator">=</span>
+            <span class="function">setTimeout</span>(() <span class="operator">=&gt;</span> controller.<span class="function">abort</span>(), <span class="number">1500</span>);
+          </div>
+        </div>
+
+        <div class="info-box">
+          <h4>🔍 Estrutura Try/Catch</h4>
+          <ul>
+            <li><strong>try:</strong> Bloco onde tentamos executar código que pode falhar</li>
+            <li><strong>catch:</strong> Bloco que captura erros do try (veremos depois)</li>
+            <li><strong>finally:</strong> Bloco sempre executado (com sucesso ou erro)</li>
+          </ul>
+        </div>
+
+        <div class="tip-box">
+          <h4>💡 AbortController - API Moderna</h4>
+          <p><strong>AbortController:</strong> Objeto do navegador que permite cancelar operações</p>
+          <p><strong>Uso principal:</strong> Cancelar requisições HTTP que demoram muito</p>
+          <p><strong>Método abort():</strong> Cancela a operação associada</p>
+        </div>
+
+        <div class="warning-box">
+          <h4>⚠️ Conceito: Timeout (Tempo Limite)</h4>
+          <p><strong>setTimeout:</strong> Executa uma função após determinado tempo</p>
+          <p><strong>Arrow function:</strong> <code>() =&gt;</code> sintaxe moderna para funções anônimas</p>
+          <p><strong>1500 ms:</strong> 1,5 segundos para ESP32 responder</p>
+          <p><strong>Proteção:</strong> Evita que página trave se ESP32 não responder</p>
+        </div>
+      </div>
+
+      <div class="step" id="etapa11">
+        <div class="step-header">
+          <div class="step-number">11</div>
+          <h2>updateSensors - Parte 3</h2>
+        </div>
+
+        <p>Agora vamos fazer a requisição HTTP propriamente dita para buscar dados dos sensores:</p>
+
+        <div class="code-container">
+          <div class="code-header">📄 Requisição HTTP com Fetch API</div>
+          <div class="code-content">
+            <span class="comment">// Faz requisição HTTP GET para /sensors</span> <span class="keyword">const</span>
+            <span class="function">res</span> <span class="operator">=</span> <span class="keyword">await</span>
+            <span class="function">fetch</span>(`${ESP32_IP}/sensors`, { signal: controller.signal });
+
+            <span class="comment">// Cancela o temporizador após receber resposta</span>
+            <span class="function">clearTimeout</span>(timeout);
+
+            <span class="comment">// Verifica se a resposta foi bem-sucedida</span>
+            <span class="keyword">if</span> (!res.ok) <span class="keyword">throw</span>
+            <span class="keyword">new</span> <span class="function">Error</span>(<span class="string">"Falha ao obter dados dos sensores"</span>);
+          </div>
+        </div>
+
+        <div class="info-box">
+          <h4>🔍 Fetch API</h4>
+          <ul>
+            <li><strong>fetch():</strong> Função moderna para fazer requisições HTTP</li>
+            <li><strong>await:</strong> Espera a resposta sem travar a página</li>
+            <li><strong>Template literal:</strong> <code>`${variável}`</code> substitui variável na string</li>
+            <li><strong>signal:</strong> Conecta requisição ao AbortController</li>
+          </ul>
+        </div>
+
+        <div class="tip-box">
+          <h4>💡 URL da Requisição</h4>
+          <p><strong>Endpoint:</strong> <code>/sensors</code> é o "caminho" no servidor ESP32</p>
+          <p><strong>URL completa:</strong> <code>http://10.106.33.1/sensors</code></p>
+          <p><strong>Método:</strong> GET (padrão do fetch) para buscar dados</p>
+        </div>
+
+        <div class="warning-box">
+          <h4>⚠️ Verificação de Erro</h4>
+          <p><strong>res.ok:</strong> Propriedade que indica se resposta foi bem-sucedida (status 200-299)</p>
+          <p><strong>!res.ok:</strong> Operador "não" - se NÃO foi bem-sucedida</p>
+          <p><strong>throw new Error():</strong> Lança uma exceção personalizada</p>
+          <p><strong>clearTimeout():</strong> Cancela o timer já que recebemos resposta</p>
+        </div>
+      </div>
+
+      <div class="step" id="etapa12">
+        <div class="step-header">
+          <div class="step-number">12</div>
+          <h2>updateSensors - Parte 4</h2>
+        </div>
+
+        <p>Agora vamos converter a resposta do ESP32 em um objeto JavaScript utilizável:</p>
+
+        <div class="code-container">
+          <div class="code-header">📄 Convertendo Resposta em JSON</div>
+          <div class="code-content">
+            <span class="comment">// Converte resposta de texto para objeto JavaScript</span>
+            <span class="keyword">const</span> <span class="function">data</span> <span class="operator">=</span>
+            <span class="keyword">await</span> res.<span class="function">json</span>();
+          </div>
+        </div>
+
+        <div class="info-box">
+          <h4>🔍 Formato JSON</h4>
+          <p>JSON (JavaScript Object Notation) é um formato de texto para trocar dados estruturados.</p>
+          <p><strong>Exemplo de resposta do ESP32:</strong></p>
+          <pre style="background: #f5f5f5; padding: 10px; border-left: 3px solid var(--primary-color); color: #333">{
+  "temperature": 25.3,
+  "humidity": 60,
+  "steam": 45,
+  "light": 70,
+  "soil": 80,
+  "water": 90
+}</pre>
+        </div>
+
+        <div class="tip-box">
+          <h4>💡 Método .json()</h4>
+          <p><strong>res.json():</strong> Método que converte texto JSON em objeto JavaScript</p>
+          <p><strong>await:</strong> Necessário porque conversão é assíncrona</p>
+          <p><strong>Resultado:</strong> Objeto com propriedades acessíveis: <code>data.temperature</code></p>
+        </div>
+
+        <div class="warning-box">
+          <h4>⚠️ Propriedades Esperadas</h4>
+          <p>O ESP32 deve enviar JSON com estas propriedades:</p>
+          <ul>
+            <li><strong>temperature:</strong> Temperatura ambiente (°C)</li>
+            <li><strong>humidity:</strong> Umidade do ar (%)</li>
+            <li><strong>steam:</strong> Detecção de vapor/chuva (%)</li>
+            <li><strong>light:</strong> Nível de luz ambiente</li>
+            <li><strong>soil:</strong> Umidade do solo (%)</li>
+            <li><strong>water:</strong> Nível da água no reservatório (%)</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="step" id="etapa13">
+        <div class="step-header">
+          <div class="step-number">13</div>
+          <h2>updateSensors - Parte 5</h2>
+        </div>
+
+        <p>Agora vamos pegar os dados recebidos e exibi-los na página, atualizando o conteúdo da div "data":</p>
+
+        <div class="code-container">
+          <div class="code-header">📄 Atualizando Interface com Dados dos Sensores</div>
+          <div class="code-content"><span class="comment">// Atualiza o conteúdo HTML da div "data"</span>
+document.<span class="function">getElementById</span>(<span class="string">"data"</span>).innerHTML = <span class="string">`
+  Temperatura do Ambiente: ${data.temperature} °C&lt;br&gt;
+  Umidade do Ambiente: ${data.humidity}%&lt;br&gt;
+  Vapor/Chuva: ${data.steam}%&lt;br&gt;
+  Luz Ambiente: ${data.light}&lt;br&gt;
+  Umidade do Solo: ${data.soil}%&lt;br&gt;
+  Nível da Água: ${data.water}%
+`</span>;</div>
+        </div>
+
+        <div class="info-box">
+          <h4>🔍 Manipulação do DOM</h4>
+          <ul>
+            <li><strong>document:</strong> Objeto global que representa toda a página HTML</li>
+            <li><strong>getElementById():</strong> Método que busca elemento pelo ID</li>
+            <li><strong>innerHTML:</strong> Propriedade que define o conteúdo HTML interno</li>
+            <li><strong>Template literal:</strong> Texto com <code>`</code> permite múltiplas linhas e variáveis</li>
+          </ul>
+        </div>
+
+        <div class="tip-box">
+          <h4>💡 Template Literals</h4>
+          <p><strong>Sintaxe:</strong> Usa crases <code>`</code> em vez de aspas</p>
+          <p><strong>Interpolação:</strong> <code>${variável}</code> substitui valor na string</p>
+          <p><strong>Múltiplas linhas:</strong> Permite quebras de linha naturais</p>
+          <p><strong>&lt;br&gt;:</strong> Tag HTML para quebra de linha</p>
+        </div>
+
+        <div class="warning-box">
+          <h4>⚠️ innerHTML vs innerText</h4>
+          <p><strong>innerHTML:</strong> Interpreta tags HTML (&lt;br&gt; vira quebra de linha)</p>
+          <p><strong>innerText:</strong> Trata tudo como texto simples</p>
+          <p>Aquí usamos innerHTML porque queremos as quebras de linha (&lt;br&gt;).</p>
+        </div>
+      </div>
+
+      <div class="step" id="etapa14">
+        <div class="step-header">
+          <div class="step-number">14</div>
+          <h2>updateSensors - Parte 6</h2>
+        </div>
+
+        <p>Agora vamos adicionar o bloco que captura e trata erros (problemas de rede, timeout, etc.):</p>
+
+        <div class="code-container">
+          <div class="code-header">📄 Captura e Tratamento de Erros</div>
+          <div class="code-content">
+            } <span class="keyword">catch</span> (erro) {
+            <span class="comment">// Em caso de erro, exibe mensagem na interface</span>
+            document.<span class="function">getElementById</span>(<span class="string">"data"</span>).innerText =
+            <span class="string">"Erro ao conectar com o ESP32"</span>; }
+          </div>
+        </div>
+
+        <div class="info-box">
+          <h4>🔍 Bloco Catch</h4>
+          <ul>
+            <li><strong>catch (erro):</strong> Captura qualquer exceção do bloco try</li>
+            <li><strong>erro:</strong> Parâmetro que contém informações sobre o problema</li>
+            <li><strong>innerText:</strong> Define apenas texto, sem interpretar HTML</li>
+            <li><strong>Mensagem:</strong> Informa ao usuário que houve problema</li>
+          </ul>
+        </div>
+
+        <div class="tip-box">
+          <h4>💡 Tipos de Erros Capturados</h4>
+          <ul>
+            <li><strong>Timeout:</strong> ESP32 não respondeu em 1,5 segundos</li>
+            <li><strong>Rede:</strong> Problemas de conectividade</li>
+            <li><strong>HTTP:</strong> ESP32 retornou erro (404, 500, etc.)</li>
+            <li><strong>JSON:</strong> Resposta não é um JSON válido</li>
+          </ul>
+        </div>
+
+        <div class="warning-box">
+          <h4>⚠️ Experiência do Usuário</h4>
+          <p>
+            Sempre informe o usuário quando algo der errado. Uma mensagem clara é melhor que uma página que "não
+            funciona".
+          </p>
+          <p>Evite mostrar erros técnicos complexos. Use linguagem simples e compreensível.</p>
+        </div>
+      </div>
+
+      <div class="step" id="etapa15">
+        <div class="step-header">
+          <div class="step-number">15</div>
+          <h2>updateSensors - Parte 7</h2>
+        </div>
+
+        <p>Por fim, vamos adicionar o bloco "finally" que sempre executa, seja com sucesso ou erro:</p>
+
+        <div class="code-container">
+          <div class="code-header">📄 Bloco Finally e Fechamento da Função</div>
+          <div class="code-content">
+            } <span class="keyword">finally</span> {
+            <span class="comment">// Sempre executado (sucesso ou erro)</span>
+            isUpdating = <span class="keyword">false</span>;
+            <span class="comment">// libera para nova atualização</span> } }
+            <span class="comment">// fim da função updateSensors</span>
+          </div>
+        </div>
+
+        <div class="info-box">
+          <h4>🔍 Bloco Finally</h4>
+          <ul>
+            <li><strong>finally:</strong> Sempre executa, independente de sucesso ou erro</li>
+            <li><strong>isUpdating = false:</strong> Libera a "trava" para próximas atualizações</li>
+            <li><strong>Garantia:</strong> Mesmo se der erro, não ficamos "travados"</li>
+            <li><strong>}:</strong> Fecha a função updateSensors</li>
+          </ul>
+        </div>
+
+        <div class="tip-box">
+          <h4>💡 Estrutura Try/Catch/Finally Completa</h4>
+          <p><strong>try:</strong> Tenta executar o código</p>
+          <p><strong>catch:</strong> Executa se der erro no try</p>
+          <p><strong>finally:</strong> Sempre executa (limpeza, liberação de recursos)</p>
+        </div>
+
+        <div class="warning-box">
+          <h4>⚠️ Importância do Finally</h4>
+          <p>
+            Sem o finally, se ocorrer erro, a variável <code>isUpdating</code> ficaria "true" para sempre, impedindo
+            futuras atualizações.
+          </p>
+          <p>O finally garante que sempre resetamos o estado, mantendo o sistema funcionando.</p>
+        </div>
+      </div>
+
+      <div class="step" id="etapa16">
+        <div class="step-header">
+          <div class="step-number">16</div>
+          <h2>Função sendCmd (Completa)</h2>
+        </div>
+
+        <p>Agora vamos criar a função que envia comandos para os atuadores do ESP32:</p>
+
+        <div class="code-container">
+          <div class="code-header">📄 Função Completa para Envio de Comandos</div>
+          <div class="code-content">
+            <span class="comment">// ===============================</span>
+            <span class="comment">// ENVIO DE COMANDOS (ATUADORES)</span>
+            <span class="comment">// ===============================</span>
+            <span class="keyword">async</span> <span class="keyword">function</span>
+            <span class="function">sendCmd</span>(cmd) { <span class="keyword">try</span> {
+            <span class="comment">// Controle de timeout mais curto para comandos</span>
+            <span class="keyword">const</span> <span class="function">controller</span> <span class="operator">=</span>
+            <span class="keyword">new</span> <span class="function">AbortController</span>();
+            <span class="keyword">const</span> <span class="function">timeout</span> <span class="operator">=</span>
+            <span class="function">setTimeout</span>(() <span class="operator">=&gt;</span> controller.<span class="function">abort</span>(), <span class="number">800</span>);
+
+            <span class="comment">// Envia comando para ESP32</span>
+            <span class="keyword">await</span> <span class="function">fetch</span>(`${ESP32_IP}/actuator?cmd=${cmd}`, {
+            signal: controller.signal });
+
+            <span class="function">clearTimeout</span>(timeout); console.<span class="function">log</span>(<span class="string">"Comando enviado:"</span>, cmd); } <span class="keyword">catch</span> (erro) { console.<span class="function">warn</span>(<span class="string">"Erro ao enviar comando:"</span>, erro); } }
+          </div>
+        </div>
+
+        <div class="info-box">
+          <h4>🔍 Parâmetros da Função</h4>
+          <ul>
+            <li><strong>function sendCmd(cmd):</strong> Recebe parâmetro 'cmd' (comando)</li>
+            <li><strong>cmd:</strong> String que vem dos botões ('LED', 'FAN', 'FEED', 'WATER')</li>
+            <li><strong>Timeout 800ms:</strong> Mais rápido que sensores (comandos são mais simples)</li>
+          </ul>
+        </div>
+
+        <div class="tip-box">
+          <h4>💡 Endpoint e Query String</h4>
+          <p><strong>Endpoint:</strong> <code>/actuator</code> (diferente de /sensors)</p>
+          <p><strong>Query string:</strong> <code>?cmd=LED</code> passa parâmetro na URL</p>
+          <p><strong>URL final:</strong> <code>http://10.106.33.1/actuator?cmd=LED</code></p>
+        </div>
+
+        <div class="warning-box">
+          <h4>⚠️ Console para Debug</h4>
+          <p><strong>console.log():</strong> Mostra mensagens no console do navegador (F12)</p>
+          <p><strong>console.warn():</strong> Mostra avisos (aparecem em amarelo)</p>
+          <p>Útil para debug - ver se comandos estão sendo enviados corretamente.</p>
+        </div>
+      </div>
+
+      <div class="step" id="etapa17">
+        <div class="step-header">
+          <div class="step-number">17</div>
+          <h2>Atualização Automática</h2>
+        </div>
+
+        <p>Agora vamos configurar a atualização automática dos sensores a cada 2 segundos:</p>
+
+        <div class="code-container">
+          <div class="code-header">📄 Configuração da Atualização Periódica</div>
+          <div class="code-content">
+            <span class="comment">// ===============================</span>
+            <span class="comment">// ATUALIZAÇÃO PERIÓDICA AUTOMÁTICA</span>
+            <span class="comment">// ===============================</span>
+            <span class="function">setInterval</span>(updateSensors, <span class="number">2000</span>);
+
+            <span class="comment">// Chama uma vez imediatamente ao carregar a página</span>
+            <span class="function">updateSensors</span>();
+          </div>
+        </div>
+
+        <div class="info-box">
+          <h4>🔍 Função setInterval</h4>
+          <ul>
+            <li><strong>setInterval():</strong> Executa uma função em intervalos regulares</li>
+            <li><strong>updateSensors:</strong> Função a ser chamada (sem parênteses!)</li>
+            <li><strong>2000:</strong> Intervalo em milissegundos (2000ms = 2 segundos)</li>
+            <li><strong>Callback:</strong> Passa função como parâmetro, não resultado da função</li>
+          </ul>
+        </div>
+
+        <div class="tip-box">
+          <h4>💡 setInterval vs setTimeout</h4>
+          <p><strong>setInterval:</strong> Executa repetidamente a cada X milissegundos</p>
+          <p><strong>setTimeout:</strong> Executa apenas uma vez após X milissegundos</p>
+          <p><strong>clearInterval:</strong> Para a execução periódica (se necessário)</p>
+        </div>
+
+        <div class="warning-box">
+          <h4>⚠️ Por que 2 segundos?</h4>
+          <p>É um bom equilíbrio entre:</p>
+          <ul>
+            <li><strong>Dados atualizados:</strong> Sensores mudam gradualmente</li>
+            <li><strong>Performance:</strong> Não sobrecarrega ESP32</li>
+            <li><strong>Responsividade:</strong> Usuário vê mudanças rapidamente</li>
+            <li><strong>Chamada inicial:</strong> <code>updateSensors()</code> carrega dados imediatamente</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="step" id="etapa18">
+        <div class="step-header">
+          <div class="step-number">18</div>
+          <h2>Fechamento das Tags</h2>
+        </div>
+
+        <p>Para finalizar o código, vamos fechar todas as tags abertas:</p>
+
+        <div class="code-container">
+          <div class="code-header">📄 Fechamento do Documento HTML</div>
+          <div class="code-content">
+            <span class="tag">&lt;/script&gt;</span>
+            <span class="tag">&lt;/body&gt;</span>
+            <span class="tag">&lt;/html&gt;</span>
+          </div>
+        </div>
+
+        <div class="info-box">
+          <h4>🔍 Estrutura Completa</h4>
+          <ul>
+            <li><strong>&lt;/script&gt;:</strong> Fecha a seção JavaScript</li>
+            <li><strong>&lt;/body&gt;:</strong> Fecha o corpo da página</li>
+            <li><strong>&lt;/html&gt;:</strong> Fecha o documento HTML</li>
+          </ul>
+        </div>
+
+        <div class="tip-box">
+          <h4>💡 Revisão da Estrutura</h4>
+          <p>Documento HTML completo com:</p>
+          <ul>
+            <li>Metadados no &lt;head&gt;</li>
+            <li>Conteúdo visual no &lt;body&gt;</li>
+            <li>Lógica JavaScript no &lt;script&gt;</li>
+            <li>Todas as tags devidamente fechadas</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="step" id="etapa19">
+        <div class="step-header">
+          <div class="step-number">19</div>
+          <h2>Fluxo de Comunicação Completo</h2>
+        </div>
+
+        <h3>🔄 Sequência de Leitura de Sensores</h3>
+        <div class="diagram">
+          <div class="flow-item">1. setInterval chama updateSensors()</div>
+          <span class="arrow">⬇️</span>
+          <div class="flow-item">2. fetch GET /sensors</div>
+          <span class="arrow">⬇️</span>
+          <div class="flow-item">3. ESP32 lê sensores e responde JSON</div>
+          <span class="arrow">⬇️</span>
+          <div class="flow-item">4. JavaScript atualiza div "data"</div>
+          <span class="arrow">⬇️</span>
+          <div class="flow-item">5. Usuário vê dados atualizados</div>
+        </div>
+
+        <h3>🎮 Sequência de Envio de Comandos</h3>
+        <div class="diagram">
+          <div class="flow-item">1. Usuário clica botão</div>
+          <span class="arrow">⬇️</span>
+          <div class="flow-item">2. onclick chama sendCmd('LED')</div>
+          <span class="arrow">⬇️</span>
+          <div class="flow-item">3. fetch GET /actuator?cmd=LED</div>
+          <span class="arrow">⬇️</span>
+          <div class="flow-item">4. ESP32 liga/desliga LED</div>
+          <span class="arrow">⬇️</span>
+          <div class="flow-item">5. console.log confirma envio</div>
+        </div>
+
+        <div class="info-box">
+          <h4>🔍 Protocolo HTTP em Detalhes</h4>
+          <ul>
+            <li><strong>Cliente:</strong> Navegador web (nossa página HTML)</li>
+            <li><strong>Servidor:</strong> ESP32 executando WebServer.h</li>
+            <li><strong>Porta:</strong> 80 (padrão HTTP)</li>
+            <li><strong>Endpoints:</strong> /sensors (leitura) e /actuator (comandos)</li>
+            <li><strong>Formato:</strong> JSON para dados, query string para comandos</li>
+          </ul>
+        </div>
+
+        <div class="warning-box">
+          <h4>⚠️ Estados da Aplicação</h4>
+          <p><strong>Carregando:</strong> "Carregando dados dos sensores..." (estado inicial)</p>
+          <p><strong>Sucesso:</strong> Dados dos sensores exibidos e atualizando a cada 2 segundos</p>
+          <p><strong>Erro:</strong> "Erro ao conectar com o ESP32" (falha de comunicação)</p>
+          <p><strong>Comandos:</strong> Enviados instantaneamente ao clicar nos botões</p>
+        </div>
+
+        <div class="tip-box">
+          <h4>💡 Ciclo de Vida da Página</h4>
+          <ol>
+            <li><strong>Carregamento:</strong> Navegador carrega HTML e executa JavaScript</li>
+            <li><strong>Inicialização:</strong> Variáveis são declaradas (ESP32_IP, isUpdating)</li>
+            <li><strong>Primeira leitura:</strong> updateSensors() é chamado imediatamente</li>
+            <li><strong>Loop infinito:</strong> setInterval chama updateSensors() a cada 2s</li>
+            <li><strong>Interação:</strong> Usuário pode clicar botões a qualquer momento</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="step" id="etapa20">
+        <div class="step-header">
+          <div class="step-number">20</div>
+          <h2>Resumo e Próximos Passos</h2>
+        </div>
+
+        <h3>🎓 Checklist de Aprendizado</h3>
+        <div class="info-box">
+          <ul class="checklist">
+            <li>Estrutura básica de documento HTML5</li>
+            <li>Tags semânticas (html, head, body, div, button)</li>
+            <li>Atributos HTML (id, lang, charset, onclick)</li>
+            <li>Comentários em HTML e JavaScript</li>
+            <li>Variáveis JavaScript (const, let)</li>
+            <li>Tipos de dados (string, boolean)</li>
+            <li>Funções assíncronas (async/await)</li>
+            <li>Estruturas de controle (if, try/catch/finally)</li>
+            <li>Fetch API para requisições HTTP</li>
+            <li>Manipulação DOM (getElementById, innerHTML)</li>
+            <li>Template literals e interpolação</li>
+            <li>Eventos (onclick) e event handlers</li>
+            <li>Timers (setTimeout, setInterval)</li>
+            <li>Tratamento de erros e timeouts</li>
+            <li>Comunicação cliente-servidor via HTTP</li>
+            <li>Formato JSON para troca de dados</li>
+          </ul>
+        </div>
+
+        <h3>🔑 Conceitos-Chave Revisados</h3>
+        <div class="tip-box">
+          <h4>📌 HTML - Estrutura</h4>
+          <p>
+            Linguagem de marcação que define a estrutura da página. Usa tags em pares para delimitar conteúdo e
+            atributos para configurar elementos.
+          </p>
+
+          <h4>📌 JavaScript - Comportamento</h4>
+          <p>
+            Linguagem de programação que adiciona interatividade. Permite manipular o DOM, fazer requisições de rede e
+            responder a eventos do usuário.
+          </p>
+
+          <h4>📌 DOM - Representação</h4>
+          <p>
+            Document Object Model é a representação em memória da página HTML. JavaScript pode ler e modificar elementos
+            através do DOM.
+          </p>
+
+          <h4>📌 HTTP - Comunicação</h4>
+          <p>
+            Protocolo de comunicação entre navegador e servidor. Usa métodos (GET, POST) e retorna códigos de status
+            (200, 404, 500).
+          </p>
+
+          <h4>📌 JSON - Formato de Dados</h4>
+          <p>
+            JavaScript Object Notation é um formato leve e legível para troca de dados estruturados entre sistemas.
+          </p>
+
+          <h4>📌 Async/Await - Programação Assíncrona</h4>
+          <p>
+            Sintaxe moderna para lidar com operações que levam tempo (rede, I/O) sem travar a interface do usuário.
+          </p>
+        </div>
+
+        <h3>🎨 Sugestões de Personalização</h3>
+        <div class="warning-box">
+          <h4>⚙️ Melhorias que Você Pode Implementar</h4>
+          <ul>
+            <li><strong>CSS:</strong> Adicionar estilos para deixar a interface mais bonita</li>
+            <li><strong>Gráficos:</strong> Usar bibliotecas como Chart.js para visualizar dados</li>
+            <li><strong>Histórico:</strong> Armazenar leituras anteriores e mostrar evolução</li>
+            <li><strong>Alertas:</strong> Notificar quando valores estiverem fora do normal</li>
+            <li><strong>Responsive:</strong> Adaptar layout para celulares e tablets</li>
+            <li><strong>Dark Mode:</strong> Implementar tema escuro</li>
+            <li><strong>Mais Sensores:</strong> Adicionar novos sensores ao sistema</li>
+            <li><strong>Logs:</strong> Registrar histórico de comandos enviados</li>
+            <li><strong>Autenticação:</strong> Adicionar login para segurança</li>
+            <li><strong>WebSocket:</strong> Implementar comunicação bidirecional em tempo real</li>
+          </ul>
+        </div>
+
+        <h3>🚀 Desafios Práticos</h3>
+        <div class="tip-box">
+          <h4>💪 Teste Seus Conhecimentos</h4>
+          <ol>
+            <li>
+              <strong>Desafio 1:</strong> Adicione um botão para ligar/desligar todos os atuadores de uma vez
+            </li>
+            <li><strong>Desafio 2:</strong> Crie uma função para exibir a hora da última atualização</li>
+            <li><strong>Desafio 3:</strong> Implemente cores diferentes para valores altos/baixos dos sensores</li>
+            <li><strong>Desafio 4:</strong> Adicione um contador de quantos comandos foram enviados</li>
+            <li>
+              <strong>Desafio 5:</strong> Crie um botão "Pausar/Retomar" que para/inicia o setInterval
+            </li>
+            <li>
+              <strong>Desafio 6:</strong> Mostre ícones visuais (🌡️ 💧 ☀️) ao lado de cada leitura
+            </li>
+            <li>
+              <strong>Desafio 7:</strong> Implemente feedback visual quando um comando for enviado (botão pisca)
+            </li>
+            <li><strong>Desafio 8:</strong> Adicione um campo para usuário alterar o IP do ESP32</li>
+            <li>
+              <strong>Desafio 9:</strong> Crie alertas sonoros quando temperatura ultrapassar 30°C
+            </li>
+            <li>
+              <strong>Desafio 10:</strong> Salve configurações no localStorage para persistir entre sessões
+            </li>
+          </ol>
+        </div>
+
+        <h3>📚 Recursos para Aprender Mais</h3>
+        <div class="info-box">
+          <h4>🌐 Links Úteis</h4>
+          <ul>
+            <li>
+              <strong>MDN Web Docs:</strong> Documentação completa sobre HTML, CSS e JavaScript (developer.mozilla.org)
+            </li>
+            <li><strong>JavaScript.info:</strong> Tutorial moderno e completo de JavaScript</li>
+            <li><strong>W3Schools:</strong> Tutoriais práticos e referências rápidas</li>
+            <li><strong>ESP32 Documentation:</strong> Documentação oficial do microcontrolador</li>
+            <li><strong>HTTP Status Codes:</strong> Lista completa de códigos de resposta HTTP</li>
+            <li><strong>JSON.org:</strong> Especificação oficial do formato JSON</li>
+          </ul>
+        </div>
+
+        <div class="tip-box">
+          <h4>🎉 Parabéns!</h4>
+          <p>
+            Você completou o tutorial e agora sabe criar uma interface web completa para comunicação com ESP32! Continue
+            praticando, experimentando e construindo projetos cada vez mais complexos.
+          </p>
+          <p><strong>Lembre-se:</strong> A melhor forma de aprender programação é praticando. Digite o código, teste, quebre, conserte e aprenda com os erros!</p>
+          <p style="text-align: center; font-size: 1.5em; margin-top: 20px">
+            🌱 Happy Coding! 🚀
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================
+         JAVASCRIPT DE PROTEÇÃO
+         Bloqueia cópia, seleção e teclas
+    ========================================= -->
+    <script>
+      // Bloquear menu de contexto (botão direito)
+      document.addEventListener('contextmenu', e => {
+        e.preventDefault();
+        alert('⚠️ Botão direito desabilitado!\n\nEste material é para aprendizado.\nPor favor, digite o código manualmente.');
+        return false;
+      });
+
+      // Bloquear cópia
+      document.addEventListener('copy', e => {
+        e.preventDefault();
+        alert('🚫 Cópia bloqueada!\n\nDigite o código manualmente para melhor aprendizado.');
+        return false;
+      });
+
+      // Bloquear corte
+      document.addEventListener('cut', e => {
+        e.preventDefault();
+        return false;
+      });
+
+      // Bloquear seleção em códigos
+      document.addEventListener('selectstart', e => {
+        if (e.target.closest('.code-container, pre, code, .code-content')) {
+          e.preventDefault();
+          return false;
+        }
+      });
+
+      // Bloquear teclas de atalho
+      document.addEventListener('keydown', e => {
+        // Ctrl+C, Ctrl+X, Ctrl+U, Ctrl+S
+        if (e.ctrlKey && ['c', 'x', 'u', 's'].includes(e.key.toLowerCase())) {
+          e.preventDefault();
+          alert('🚫 Atalho bloqueado!');
+          return false;
+        }
+        // Cmd+C, Cmd+X (Mac)
+        if (e.metaKey && ['c', 'x'].includes(e.key.toLowerCase())) {
+          e.preventDefault();
+          alert('🚫 Atalho bloqueado!');
+          return false;
+        }
+        // F12, Ctrl+Shift+I, Ctrl+Shift+J, Ctrl+Shift+C (DevTools)
+        if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && ['i', 'j', 'c'].includes(e.key.toLowerCase()))) {
+          e.preventDefault();
+          return false;
+        }
+        // Print Screen
+        if (e.key === 'PrintScreen') {
+          alert('📸 Screenshot detectado!\n\nPor favor, digite o código manualmente.');
+        }
+      });
+
+      // Overlay anti-screenshot
+      let screenshotOverlay = document.getElementById('screenshotOverlay');
+      document.addEventListener('keyup', e => {
+        if (e.key === 'PrintScreen') {
+          screenshotOverlay.style.display = 'flex';
+          setTimeout(() => {
+            screenshotOverlay.style.display = 'none';
+          }, 3000);
+        }
+      });
+    </script>
+  
+
+<script id="allow-copy_script" src="chrome-extension://aefehdhdciieocakfobpaaolhipkcpgc/content_scripts/copy.js"></script></body></html>
